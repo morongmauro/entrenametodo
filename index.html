@@ -559,6 +559,11 @@
   .js .capas .capa:nth-child(2) { transition-delay:.14s; } .js .capas .capa:nth-child(3) { transition-delay:.28s; }
   .js .capas.v .capa { opacity:1; transform:none; }
   .tour { margin:30px auto 0; width:min(66vw, 280px); text-align:center; }
+  /* El recorrido de la app en video: se reproduce solo, sin sonido, mientras se ve. */
+  .app-video { margin:30px auto 0; width:min(66vw, 280px); text-align:center; }
+  .app-video video { display:block; width:100%; height:auto; aspect-ratio:640 / 1386; border-radius:36px; background:#F3F1EB; object-fit:cover; }
+  #incluye .app-video { margin-top:22px; width:min(62vw, 260px); }
+  @media (min-width:900px) { #incluye .app-video { margin:30px 0 0; width:280px; } }
   .tour-barras { display:flex; gap:5px; margin-bottom:12px; }
   .tour-barras i { flex:1; height:4px; border-radius:4px; background:rgba(255,255,255,.3); overflow:hidden; position:relative; }
   .tour-barras i::after { content:''; position:absolute; inset:0; background:#fff; transform:scaleX(0); transform-origin:left; }
@@ -960,12 +965,11 @@
   <div>
     <h2 class="rev h-m">Todo en tu teléfono.<br><i>En tiempo real.</i></h2>
     <p class="txt rev">Una sola app, con módulos de entrenamiento, alimentación y aprendizaje. Tu plan, tus registros y tus avances se actualizan al momento, sin Excel ni PDF.</p>
-    <div class="tour rev" data-tour>
-    <div class="tour-barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="tel tour-tel"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/dash.webp" alt="Tu día, de un vistazo" width="640" height="1385" class="on"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/rutina-series.webp" alt="Tu entrenamiento de hoy, guiado" width="640" height="1385"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/comida.webp" alt="Tu día de comida, en vivo" width="640" height="1385"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/chat-1.webp" alt="Lo escribes y la app hace la cuenta" width="640" height="1385"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/receta.webp" alt="Recetas en la porción que te toca" width="640" height="1385"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/entreno-calendario.webp" alt="Tu mes de entrenamiento, organizado" width="640" height="1385"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="img/v2/composicion.webp" alt="Tu grasa y tu músculo, medidos" width="640" height="1385"></div>
-    <p class="tour-t" aria-live="polite">Tu día, de un vistazo</p>
-    <p class="tour-n">Toca el teléfono para pasar a la siguiente</p>
-  </div>
+    <figure class="app-video rev" data-app-video>
+      <div class="tel"><video muted playsinline loop preload="none" poster="img/v2/app-recorrido.webp" width="640" height="1386" aria-label="Recorrido por la app: tu día, la rutina, la ficha del ejercicio, cómo se anota una serie, registrar la comida escribiendo, recetas y aprendizaje" data-src="img/v2/app-recorrido.mp4?v=1"></video></div>
+      <figcaption class="tour-t">La app, en 20 segundos</figcaption>
+      <p class="tour-n">Tu día, tu rutina, tu comida y lo que aprendes</p>
+    </figure>
   </div>
   <div class="lista-in">
     <article class="li a-verde rev">
@@ -1360,6 +1364,25 @@
   window.addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(pinta); } }, { passive: true });
   window.addEventListener('resize', pinta);
   pinta();
+})();
+</script>
+<script>
+// Recorrido de la app en video (20 s): se carga y se reproduce SOLO cuando
+// está a la vista (sin sonido y en bucle) y se pausa al salir. Así no pesa
+// al abrir la página y quien llega a esta parte lo ve moverse sin tocar
+// nada. Con «reducir movimiento» no arranca solo: trae los controles.
+(function () {
+  var f = document.querySelector('[data-app-video]'); if (!f) return;
+  var v = f.querySelector('video');
+  var cargar = function () { if (!v.getAttribute('src')) { v.src = v.getAttribute('data-src'); } };
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { v.controls = true; v.preload = 'metadata'; cargar(); return; }
+  if (!('IntersectionObserver' in window)) { cargar(); v.autoplay = true; return; }
+  new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (e.isIntersecting) { cargar(); var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); }
+    else v.pause();
+  }); }, { threshold: 0.45 }).observe(v);
+  // Tocarlo lo pausa o lo sigue.
+  v.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
 })();
 </script>
 <script>
